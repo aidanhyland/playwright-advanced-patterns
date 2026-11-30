@@ -1,0 +1,48 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: 'Regenerate visual baselines and upload them as an artifact'
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Official image = identical fonts/rendering on every run, so visual baselines stay stable.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Update visual baselines
+        if: ${{ inputs.update_snapshots && matrix.project == 'chromium' }}
+        run: npx playwright test --project=chromium --grep @visual --update-snapshots
+      - run: npx playwright test --project=${{ matrix.project }}
+        env:
+          HOME: /root
+      - uses: actions/upload-artifact@v4
+        if: ${{ inputs.update_snapshots && matrix.project == 'chromium' }}
+        with:
+          name: visual-baselines
+          path: tests/**/*-snapshots/
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 14

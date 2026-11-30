@@ -1,0 +1,24 @@
+{
+  "name": "playwright-advanced-patterns",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Advanced Playwright patterns: accessibility audits with axe-core, visual regression, network mocking, state seeding and custom fixtures.",
+  "scripts": {
+    "test": "playwright test",
+    "test:a11y": "playwright test --grep @a11y",
+    "test:visual": "playwright test --grep @visual",
+    "test:update-snapshots": "playwright test --grep @visual --update-snapshots",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}
